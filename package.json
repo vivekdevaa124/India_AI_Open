@@ -1,0 +1,20 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twiggy Genie: order food from any AI assistant, over MCP",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build:web": "npm --prefix web run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:web && npm run build:server",
+    "start": "node --no-warnings=ExperimentalWarning server/dist/index.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "test": "node --no-warnings=ExperimentalWarning server/node_modules/tsx/dist/cli.mjs tests/suite.ts",
+    "eval": "node --no-warnings=ExperimentalWarning server/node_modules/tsx/dist/cli.mjs evals/run_evals.ts"
+  }
+}
