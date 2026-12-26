@@ -5,7 +5,14 @@
   "description": "Twiggy Genie: order food from any AI assistant, over MCP",
   "type": "module",
   "engines": {
-    "node": ">=22.5.0"
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "zod": "^3.25.0"
   },
   "scripts": {
     "build:web": "npm --prefix web run build",

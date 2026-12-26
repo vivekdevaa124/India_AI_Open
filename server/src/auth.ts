@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { resolveCityCenter } from './config.js';
 import { getDb, rowToUser } from './db.js';
 import { CommerceError, normalizeAllergens, normalizeDiet } from './guardrails.js';
-import { generateBearerToken, generateId, hashPassword, hashToken, verifyPassword } from './security.js';
+import { generateId, hashPassword, hashToken, signUserToken, verifyPassword, verifySignedUserToken } from './security.js';
 import type { User } from './types.js';
 
 export interface AuthedRequest extends Request {
@@ -10,11 +10,39 @@ export interface AuthedRequest extends Request {
   token?: string;
 }
 
+function ensureUserInDb(user: User): void {
+  const db = getDb();
+  const exists = db.prepare('SELECT id FROM users WHERE id = ?').get(user.id);
+  if (exists) return;
+  db.prepare(`
+    INSERT OR IGNORE INTO users (
+      id, email, password_hash, name, address, city, lat, lng,
+      diet, allergens_json, default_budget, is_eval_user, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    user.id,
+    user.email,
+    hashPassword(generateId('ext')),
+    user.name,
+    user.address,
+    user.city,
+    user.lat,
+    user.lng,
+    user.diet,
+    JSON.stringify(user.allergens),
+    user.default_budget,
+    user.is_eval_user ? 1 : 0,
+    user.created_at,
+  );
+}
+
 export function issueTokenForUser(userId: string, label = 'session'): string {
   const db = getDb();
-  const token = generateBearerToken();
+  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as Record<string, unknown>;
+  const user = rowToUser(row);
+  const token = signUserToken(user);
   const tokenHash = hashToken(token);
-  db.prepare('INSERT INTO auth_tokens (token_hash, user_id, label, created_at) VALUES (?, ?, ?, ?)').run(
+  db.prepare('INSERT OR REPLACE INTO auth_tokens (token_hash, user_id, label, created_at) VALUES (?, ?, ?, ?)').run(
     tokenHash,
     userId,
     label,
@@ -26,6 +54,8 @@ export function issueTokenForUser(userId: string, label = 'session'): string {
 export function getUserByBearerToken(rawToken: string | undefined): User | null {
   if (!rawToken) return null;
   const db = getDb();
+
+  // Prefer DB record when present (reflects latest profile updates)
   const tokenHash = hashToken(rawToken);
   const row = db
     .prepare(`
@@ -35,7 +65,15 @@ export function getUserByBearerToken(rawToken: string | undefined): User | null 
       WHERE t.token_hash = ?
     `)
     .get(tokenHash) as Record<string, unknown> | undefined;
-  return row ? rowToUser(row) : null;
+  if (row) return rowToUser(row);
+
+  // Fallback to stateless HMAC verification for cross-instance serverless safety
+  const verified = verifySignedUserToken(rawToken);
+  if (verified) {
+    ensureUserInDb(verified);
+    return verified;
+  }
+  return null;
 }
 
 export function extractBearerToken(req: Request): string | undefined {

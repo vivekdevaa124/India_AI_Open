@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { TOKEN_SECRET } from './config.js';
+import type { User } from './types.js';
 
 export function generateId(prefix: string): string {
   return `${prefix}_${crypto.randomBytes(8).toString('hex')}`;
@@ -31,6 +33,64 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export function generateBearerToken(): string {
   return `twg_${crypto.randomBytes(24).toString('base64url')}`;
+}
+
+/**
+ * Stateless HMAC-SHA256 signed bearer token carrying the user profile.
+ * Ensures tokens issued by POST /api/eval/token or /api/auth/* remain valid
+ * even across serverless cold starts and separate containers on Vercel.
+ */
+export function signUserToken(user: User): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      address: user.address,
+      city: user.city,
+      lat: user.lat,
+      lng: user.lng,
+      diet: user.diet,
+      allergens: user.allergens,
+      default_budget: user.default_budget,
+      is_eval_user: user.is_eval_user,
+      created_at: user.created_at,
+      iat: Date.now(),
+    }),
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `twg2.${payload}.${sig}`;
+}
+
+export function verifySignedUserToken(token: string): User | null {
+  if (!token.startsWith('twg2.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as User;
+    if (!parsed?.id || !parsed?.city || !parsed?.diet) return null;
+    return {
+      id: String(parsed.id),
+      email: String(parsed.email || `${parsed.id}@eval.twiggy.local`),
+      name: String(parsed.name || 'Twiggy User'),
+      address: String(parsed.address || ''),
+      city: String(parsed.city),
+      lat: Number(parsed.lat),
+      lng: Number(parsed.lng),
+      diet: parsed.diet,
+      allergens: Array.isArray(parsed.allergens) ? parsed.allergens : [],
+      default_budget: Number(parsed.default_budget || 500),
+      is_eval_user: Boolean(parsed.is_eval_user),
+      created_at: String(parsed.created_at || new Date().toISOString()),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function generateConfirmationId(): string {

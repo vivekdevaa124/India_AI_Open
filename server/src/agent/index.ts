@@ -1,4 +1,4 @@
-import { detectLLMConfig } from '../config.js';
+import { detectLLMConfig, IS_VERCEL } from '../config.js';
 import type { ChatMessage, User } from '../types.js';
 import { runLlmAgent, type AgentCallbacks, type AgentRunResult } from './llmAgent.js';
 import { UserMcpSession } from './mcpClient.js';
@@ -11,9 +11,14 @@ export async function runGenieAgent(
   userMessage: string,
   options: { mcpUrl?: string; callbacks?: AgentCallbacks } = {},
 ): Promise<AgentRunResult> {
-  const session = await UserMcpSession.connect(bearerToken, {
-    mcpUrl: options.mcpUrl,
-  });
+  // On Vercel serverless, use official MCP InMemoryTransport to avoid self-HTTP loopback timeouts.
+  // When running standalone or with explicit mcpUrl, connect over remote Streamable HTTP /mcp.
+  const useInProcess = IS_VERCEL && !options.mcpUrl && !process.env.MCP_SELF_URL;
+  const session = useInProcess
+    ? await UserMcpSession.connectInProcess(user)
+    : await UserMcpSession.connect(bearerToken, {
+        mcpUrl: options.mcpUrl,
+      });
 
   try {
     const llmConfig = detectLLMConfig();

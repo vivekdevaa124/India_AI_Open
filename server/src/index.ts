@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
-import { detectLLMConfig, PORT, WEB_DIST_DIR } from './config.js';
+import { detectLLMConfig, IS_VERCEL, PORT, WEB_DIST_DIR } from './config.js';
 import { getDb } from './db.js';
 import { handleMcpRequest } from './mcp.js';
 import { authRoutes } from './routes/authRoutes.js';
@@ -49,8 +49,8 @@ export function createApp() {
   app.use('/api', chatRoutes);
   app.use('/api', groupRoutes);
 
-  // Serve built React SPA when present (single-service deployment ready!)
-  if (fs.existsSync(WEB_DIST_DIR)) {
+  // Serve built React SPA when running standalone (Vercel serves web/dist via CDN)
+  if (!IS_VERCEL && fs.existsSync(WEB_DIST_DIR)) {
     app.use(express.static(WEB_DIST_DIR));
     app.get(/^(?!\/api|\/mcp|\/health).*/, (_req, res) => {
       res.sendFile(path.join(WEB_DIST_DIR, 'index.html'));

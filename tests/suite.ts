@@ -105,7 +105,7 @@ async function run() {
     vegToken = String(a.data.token);
     jainToken = String(b.data.token);
     nonvegToken = String(c.data.token);
-    assert.ok(vegToken.startsWith('twg_'));
+    assert.ok(vegToken.startsWith('twg2.') || vegToken.startsWith('twg_'));
     assert.notEqual(vegToken, jainToken);
   });
 

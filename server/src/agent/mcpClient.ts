@@ -1,8 +1,11 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { MCP_SELF_URL } from '../config.js';
+import { createTwiggyMcpServer } from '../mcp.js';
 import { generateId } from '../security.js';
-import type { ToolTraceEvent } from '../types.js';
+import type { ToolTraceEvent, User } from '../types.js';
 
 export interface McpToolDefinition {
   name: string;
@@ -19,17 +22,20 @@ export interface McpCallOutcome {
 
 export class UserMcpSession {
   private client: Client;
-  private transport: StreamableHTTPClientTransport;
+  private transport: { close: () => Promise<void> };
+  private server?: McpServer;
   private onTrace?: (event: ToolTraceEvent) => void;
 
   private constructor(
     client: Client,
-    transport: StreamableHTTPClientTransport,
+    transport: { close: () => Promise<void> },
     onTrace?: (event: ToolTraceEvent) => void,
+    server?: McpServer,
   ) {
     this.client = client;
     this.transport = transport;
     this.onTrace = onTrace;
+    this.server = server;
   }
 
   static async connect(
@@ -53,6 +59,29 @@ export class UserMcpSession {
     );
     await client.connect(transport);
     return new UserMcpSession(client, transport, options.onTrace);
+  }
+
+  /**
+   * Connects via official MCP InMemoryTransport for serverless runtimes (e.g. Vercel)
+   * where self-HTTP loopback to 127.0.0.1 is unavailable.
+   * Executes the exact same MCP JSON-RPC protocol, Zod schemas, and server guardrails.
+   */
+  static async connectInProcess(
+    user: User,
+    options: { onTrace?: (event: ToolTraceEvent) => void } = {},
+  ): Promise<UserMcpSession> {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const server = createTwiggyMcpServer(user);
+    const client = new Client(
+      {
+        name: 'twiggy-genie-web-agent',
+        version: '1.0.0',
+      },
+      { capabilities: {} },
+    );
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    return new UserMcpSession(client, clientTransport, options.onTrace, server);
   }
 
   async listTools(): Promise<McpToolDefinition[]> {
@@ -131,6 +160,13 @@ export class UserMcpSession {
       await this.transport.close();
     } catch {
       // ignore
+    }
+    if (this.server) {
+      try {
+        await this.server.close();
+      } catch {
+        // ignore
+      }
     }
   }
 }

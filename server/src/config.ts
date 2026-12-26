@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -8,14 +9,25 @@ const __dirname = path.dirname(__filename);
 // Load root .env if present
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-export const PROJECT_ROOT = path.resolve(__dirname, '../..');
+export const IS_VERCEL = Boolean(process.env.VERCEL);
+export const PROJECT_ROOT = fs.existsSync(path.resolve(__dirname, '../../data'))
+  ? path.resolve(__dirname, '../..')
+  : process.cwd();
 export const DATA_DIR = path.resolve(PROJECT_ROOT, 'data');
 export const WEB_DIST_DIR = path.resolve(PROJECT_ROOT, 'web/dist');
 
 export const PORT = Number(process.env.PORT || 3001);
 export const DB_PATH = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
-  : path.resolve(PROJECT_ROOT, 'twiggy.db');
+  : IS_VERCEL
+    ? '/tmp/twiggy.db'
+    : path.resolve(PROJECT_ROOT, 'twiggy.db');
+
+export const TOKEN_SECRET =
+  process.env.TOKEN_SECRET ||
+  process.env.GEMINI_API_KEY ||
+  process.env.GROQ_API_KEY ||
+  'twiggy-genie-hmac-secret-change-in-prod';
 
 export const CONFIRMATION_TTL_MINUTES = Number(process.env.CONFIRMATION_TTL_MINUTES || 10);
 export const SIMULATOR_STAGE_SECONDS = Number(process.env.SIMULATOR_STAGE_SECONDS || 25);
