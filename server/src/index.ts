@@ -64,12 +64,27 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]).endsWith(path.jo
   process.argv[1] && path.resolve(process.argv[1]).endsWith(path.join('dist', 'index.js'));
 
 if (isMain) {
+  process.on('unhandledRejection', (reason) => {
+    console.error('[Twiggy] Unhandled promise rejection:', reason);
+  });
+  process.on('uncaughtException', (err) => {
+    console.error('[Twiggy] Uncaught exception:', err);
+  });
+
   const app = createApp();
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = app.listen(PORT, '0.0.0.0', () => {
     const llm = detectLLMConfig();
     console.log(`Twiggy Genie listening on http://localhost:${PORT}`);
     console.log(`  MCP endpoint : http://localhost:${PORT}/mcp (Streamable HTTP, Bearer auth)`);
     console.log(`  Eval token   : POST http://localhost:${PORT}/api/eval/token`);
     console.log(`  Agent mode   : ${llm.provider === 'fallback' ? 'built-in-mcp-planner' : `${llm.provider}:${llm.model}`}`);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`[Twiggy] Received ${signal}, shutting down gracefully...`);
+    httpServer.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }

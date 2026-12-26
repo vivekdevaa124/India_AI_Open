@@ -105,6 +105,7 @@ export async function runLlmAgent(
     const resp = await fetch(endpoint, {
       method: 'POST',
       headers,
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
         model: config.model,
         messages,
@@ -125,9 +126,11 @@ export async function runLlmAgent(
         message: {
           role: string;
           content: string | null;
+          extra_content?: unknown;
           tool_calls?: Array<{
             id: string;
             type: string;
+            extra_content?: unknown;
             function: { name: string; arguments: string };
           }>;
         };
@@ -146,9 +149,11 @@ export async function runLlmAgent(
       break;
     }
 
+    // Preserve extra_content (e.g. Gemini 3.x thought_signature) verbatim for multi-turn tool calls
     messages.push({
+      ...assistantMsg,
       role: 'assistant',
-      content: assistantMsg.content || null,
+      content: assistantMsg.content ?? null,
       tool_calls: toolCalls,
     });
 
