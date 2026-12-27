@@ -211,14 +211,105 @@ interface RawDishJson {
   rating: number;
 }
 
+function parseCsvLine(line: string): string[] {
+  const fields: string[] = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      fields.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  fields.push(current);
+  return fields;
+}
+
+function parseCsvRecords(content: string): Array<Record<string, string>> {
+  const lines = content.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const headers = parseCsvLine(lines[0]).map((h) => h.trim());
+  const records: Array<Record<string, string>> = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const values = parseCsvLine(lines[i]);
+    const rec: Record<string, string> = {};
+    for (let j = 0; j < headers.length; j++) {
+      rec[headers[j]] = (values[j] ?? '').trim();
+    }
+    records.push(rec);
+  }
+  return records;
+}
+
+function loadRestaurantsFromDataset(): RawRestaurantJson[] {
+  const csvPath = path.join(DATA_DIR, 'restaurants.csv');
+  if (fs.existsSync(csvPath)) {
+    const rows = parseCsvRecords(fs.readFileSync(csvPath, 'utf-8'));
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      city: r.city,
+      cuisine: r.cuisine,
+      description: r.description,
+      lat: Number(r.lat),
+      lng: Number(r.lng),
+      rating: Number(r.rating),
+      open_hours: r.open_hours,
+      is_open: r.is_open.toLowerCase() === 'true' || r.is_open === '1',
+      price_band: Number(r.price_band),
+    }));
+  }
+  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'restaurants.json'), 'utf-8'));
+}
+
+function loadDishesFromDataset(): RawDishJson[] {
+  const csvPath = path.join(DATA_DIR, 'dishes.csv');
+  if (fs.existsSync(csvPath)) {
+    const rows = parseCsvRecords(fs.readFileSync(csvPath, 'utf-8'));
+    return rows.map((d) => ({
+      id: d.id,
+      restaurant_id: d.restaurant_id,
+      name: d.name,
+      veg_type: d.veg_type as VegType,
+      jain_friendly: d.jain_friendly.toLowerCase() === 'true' || d.jain_friendly === '1',
+      spice_level: Number(d.spice_level),
+      allergens: d.allergens
+        ? d.allergens
+            .split(';')
+            .map((a) => a.trim())
+            .filter(Boolean)
+        : [],
+      price: Number(d.price),
+      prep_minutes: Number(d.prep_minutes),
+      rating: Number(d.rating),
+    }));
+  }
+  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'dishes.json'), 'utf-8'));
+}
+
 function seedCatalogueIfEmpty(db: DatabaseSync): void {
   const row = db.prepare('SELECT COUNT(*) as count FROM restaurants').get() as { count: number };
-  if (row.count >= 120) return;
+  const dishRow = db.prepare('SELECT COUNT(*) as count FROM dishes').get() as { count: number };
+  if (row.count >= 120 && dishRow.count >= 3000) return;
 
-  const restaurantsPath = path.join(DATA_DIR, 'restaurants.json');
-  const dishesPath = path.join(DATA_DIR, 'dishes.json');
-  const restaurants: RawRestaurantJson[] = JSON.parse(fs.readFileSync(restaurantsPath, 'utf-8'));
-  const dishes: RawDishJson[] = JSON.parse(fs.readFileSync(dishesPath, 'utf-8'));
+  const restaurants = loadRestaurantsFromDataset();
+  const dishes = loadDishesFromDataset();
 
   const insertR = db.prepare(`
     INSERT OR REPLACE INTO restaurants (

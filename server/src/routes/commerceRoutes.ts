@@ -66,7 +66,7 @@ commerceRoutes.get('/restaurants', requireAuth, (req: AuthedRequest, res) => {
       spice_max: q.spice_max ? Number(q.spice_max) : undefined,
       open_only: q.open_only === 'true',
       sort_by: q.sort_by ? (String(q.sort_by) as 'rating' | 'eta' | 'price' | 'relevance') : undefined,
-      limit: q.limit ? Number(q.limit) : 20,
+      limit: q.limit ? Number(q.limit) : 120,
     });
     res.json(result);
   } catch (err) {

@@ -217,6 +217,11 @@ function isBrowseOrDiscoveryQuery(text: string): boolean {
   if (/\b(order|add|buy|put in cart|place|confirm|mangao|bhejo|add karo|order karo)\b/.test(lower)) {
     return false;
   }
+  const mentionsCityChange =
+    /\b(my location is|i am in|i'm in|im in|switch to|change city to|location is|from)\s+(bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune)\b/.test(
+      lower,
+    );
+  if (mentionsCityChange) return true;
   return /\b(what\s+(dishes|food|items|meals|options|restaurants|cuisines|is\s+available|are\s+available|do\s+you\s+have|can\s+i\s+(eat|order|get))|which\s+(dishes|restaurants|cuisines|options)|show\s+(me\s+)?(the\s+)?(menu|dishes|options|restaurants|food)|list\s+(dishes|restaurants|menu|options)|available\s+(dishes|food|items|options|restaurants)|menu\s+(please|dikhao|batao|of|for)|kya\s+(kya\s+)?(available|milta|hai|menu)|dikhao|batao|recommend\s+some|tell\s+me\s+about|browse|explore|whats\s+on\s+the\s+menu|what's\s+on\s+the\s+menu|options\s+in)\b/.test(
     lower,
   );

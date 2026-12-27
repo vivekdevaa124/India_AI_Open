@@ -60,7 +60,7 @@ export function BrowseView({ user, cuisines, cities, onCartChange }: Props) {
         max_price: maxPrice ? Number(maxPrice) : undefined,
         max_eta_minutes: maxEta ? Number(maxEta) : undefined,
         open_only: openOnly || undefined,
-        limit: 30,
+        limit: city === 'all' ? 120 : 30,
       })
       .then((res) => {
         if (active) setRestaurants(res.restaurants);
@@ -207,6 +207,7 @@ export function BrowseView({ user, cuisines, cities, onCartChange }: Props) {
             onChange={(e) => setCity(e.target.value)}
             className="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-xs outline-none focus:border-orange-400"
           >
+            <option value="all">All Cities (120)</option>
             {cities.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -250,7 +251,11 @@ export function BrowseView({ user, cuisines, cities, onCartChange }: Props) {
             />
             Open restaurants only
           </label>
-          <span>{loading ? 'Searching…' : `${restaurants.length} restaurant(s) in ${city}`}</span>
+          <span>
+            {loading
+              ? 'Searching…'
+              : `${restaurants.length} restaurant(s) ${city === 'all' ? 'across all 6 cities' : `in ${city}`}`}
+          </span>
         </div>
       </div>
 

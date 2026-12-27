@@ -59,7 +59,7 @@ export function searchRestaurants(
   const db = getDb();
   const city = input.city?.trim() || user.city;
   const openOnly = input.open_only !== undefined ? input.open_only : false;
-  const limit = Math.min(Math.max(input.limit ?? 10, 1), 30);
+  const limit = Math.min(Math.max(input.limit ?? 10, 1), 120);
 
   const conditions: string[] = [];
   const params: Array<string | number> = [];

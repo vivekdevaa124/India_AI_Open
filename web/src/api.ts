@@ -96,7 +96,7 @@ export const api = {
   getProfile: () => apiFetch<{ user: User }>('/api/profile'),
 
   updateProfile: (payload: Partial<Pick<User, 'name' | 'city' | 'address' | 'diet' | 'allergens' | 'default_budget'>>) =>
-    apiFetch<{ user: User }>('/api/profile', {
+    apiFetch<{ user: User; token?: string }>('/api/profile', {
       method: 'PUT',
       body: JSON.stringify(payload),
     }),

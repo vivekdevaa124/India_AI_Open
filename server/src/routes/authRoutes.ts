@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createEvalUserAndToken,
   emailExists,
+  issueTokenForUser,
   listDemoUsers,
   loginUser,
   requireAuth,
@@ -113,7 +114,9 @@ authRoutes.get('/profile', requireAuth, (req: AuthedRequest, res) => {
 authRoutes.put('/profile', requireAuth, (req: AuthedRequest, res) => {
   try {
     const updated = updateUserProfile(req.user!.id, req.body || {});
-    res.json({ user: updated });
+    // Reissue a fresh signed token so updated city/diet/allergens/budget stay synced across all requests & containers
+    const token = issueTokenForUser(updated.id, 'web');
+    res.json({ user: updated, token });
   } catch (err) {
     if (err instanceof CommerceError) {
       res.status(err.status).json({ error: { code: err.code, message: err.message } });

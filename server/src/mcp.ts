@@ -85,7 +85,7 @@ export function createTwiggyMcpServer(user: User): McpServer {
         spice_max: z.number().min(0).max(5).optional().describe('Maximum spice level (0 to 5).'),
         open_only: z.boolean().optional().describe('If true, exclude closed restaurants.'),
         sort_by: z.enum(['rating', 'eta', 'price', 'relevance']).optional().describe('Result sort order.'),
-        limit: z.number().int().min(1).max(30).optional().describe('Maximum number of restaurants to return (default 10).'),
+        limit: z.number().int().min(1).max(120).optional().describe('Maximum number of restaurants to return (default 10, max 120).'),
       },
       outputSchema: {
         city_searched: z.string(),

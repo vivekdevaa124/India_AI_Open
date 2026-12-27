@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, LogOut, Terminal, X } from 'lucide-react';
-import { api, getStoredToken } from '../api';
+import { api, getStoredToken, setStoredToken } from '../api';
 import type { DietType, User } from '../types';
 
 const ALLERGEN_OPTIONS = ['peanut', 'tree_nut', 'dairy', 'gluten', 'soy', 'egg', 'shellfish'];
@@ -57,8 +57,11 @@ export function ProfileModal({ user, cities, onClose, onUpdated, onLogout }: Pro
         allergens,
         default_budget: Number(budget),
       });
+      if (res.token) {
+        setStoredToken(res.token);
+      }
       onUpdated(res.user);
-      setMsg('Profile saved! Guardrails & ETA updated immediately.');
+      setMsg(`Profile saved! Switched to ${res.user.city} (${res.user.diet.toUpperCase()}). Guardrails & MCP token updated immediately.`);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Failed to save');
     } finally {

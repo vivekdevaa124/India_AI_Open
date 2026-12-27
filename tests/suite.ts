@@ -413,6 +413,30 @@ async function run() {
     assert.equal((ok.data.user as Record<string, unknown>).email_verified, true);
   });
 
+  // 13. Profile city update reissues synced token & Genie switches cities naturally
+  await test('PUT /api/profile reissues synced token and Genie returns Pune restaurants when asked', async () => {
+    const startRes = await jsonPost('/api/eval/token', { diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 400 });
+    const oldToken = String(startRes.data.token);
+
+    const updResp = await fetch(`${baseUrl}/api/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${oldToken}` },
+      body: JSON.stringify({ city: 'Pune', address: 'FC Road, Pune' }),
+    });
+    assert.equal(updResp.status, 200);
+    const updData = (await updResp.json()) as { user: { city: string }; token: string };
+    assert.equal(updData.user.city, 'Pune');
+    assert.ok(updData.token.startsWith('twg2.'));
+
+    const freshUser = getUserByBearerToken(updData.token)!;
+    assert.equal(freshUser.city, 'Pune');
+
+    const puneReply = await runGenieAgent(freshUser, updData.token, [], 'but my location is pune', { mcpUrl });
+    assert.ok(puneReply.tool_calls.some((t) => t.tool === 'search_restaurants' && t.ok));
+    assert.ok(/Pune/i.test(puneReply.reply), `Expected Pune results, got: ${puneReply.reply}`);
+    assert.ok(!/strictly bound to Bengaluru/i.test(puneReply.reply));
+  });
+
   server.close();
   try {
     fs.rmSync(tmpDir, { recursive: true, force: true });

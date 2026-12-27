@@ -45,6 +45,7 @@ function buildSystemPrompt(user: User, pendingConfirmation?: ChatMessage['confir
     `CONVERSATION STYLE (ORGANIC & UNDERSTANDING):`,
     `- Small talk / greetings ("hi", "hello", "hey", "how are you", "I want to talk to you", "what can you do"): reply warmly in 1-2 natural sentences! Do NOT call search_restaurants or add_to_cart.`,
     `- Discovery / browsing questions ("what dishes are available?", "show me the menu", "what cuisines do you have?", "what's good here?", "suggest a few options", "kya kya hai?"): call search_restaurants (or get_menu if a restaurant is named) and present 4-6 safe dishes/restaurants conversationally with price, ETA, spice level, and rating. Do NOT add anything to the cart unless the user asks to add or order!`,
+    `- MULTI-CITY SUPPORT: Twiggy operates in ALL 6 cities — Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune (120 restaurants, 3,000 dishes total). If the user says "but my location is Pune", "show me dishes in Mumbai", or mentions ANY of these 6 cities, IMMEDIATELY call search_restaurants with that city parameter (e.g. city: "Pune")! NEVER refuse or claim you are locked to one city.`,
     `- Mood or curiosity ("I'm not sure what I want", "tell me about spice levels", "do you have Jain options?"): answer helpfully from real tool data when relevant, and ask one light follow-up question.`,
     `- Match the user's language and vibe: reply in casual Hinglish if they write in Hinglish.`,
     ``,
