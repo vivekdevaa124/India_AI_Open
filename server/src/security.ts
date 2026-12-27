@@ -53,6 +53,7 @@ export function signUserToken(user: User): string {
       diet: user.diet,
       allergens: user.allergens,
       default_budget: user.default_budget,
+      email_verified: Boolean(user.email_verified),
       is_eval_user: user.is_eval_user,
       created_at: user.created_at,
       iat: Date.now(),
@@ -85,6 +86,7 @@ export function verifySignedUserToken(token: string): User | null {
       diet: parsed.diet,
       allergens: Array.isArray(parsed.allergens) ? parsed.allergens : [],
       default_budget: Number(parsed.default_budget || 500),
+      email_verified: Boolean(parsed.email_verified),
       is_eval_user: Boolean(parsed.is_eval_user),
       created_at: String(parsed.created_at || new Date().toISOString()),
     };

@@ -63,6 +63,19 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
 
+  sendOtp: (email: string, name?: string) =>
+    apiFetch<{
+      otp_token: string;
+      email: string;
+      expires_in_seconds: number;
+      delivery_mode: 'email' | 'demo';
+      demo_otp?: string;
+      message: string;
+    }>('/api/auth/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, name }),
+    }),
+
   signup: (payload: {
     email: string;
     password: string;
@@ -72,6 +85,8 @@ export const api = {
     diet: string;
     allergens: string[];
     default_budget: number;
+    otp: string;
+    otp_token: string;
   }) =>
     apiFetch<{ token: string; user: User }>('/api/auth/signup', {
       method: 'POST',

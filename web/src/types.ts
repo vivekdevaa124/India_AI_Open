@@ -19,6 +19,7 @@ export interface User {
   diet: DietType;
   allergens: string[];
   default_budget: number;
+  email_verified?: boolean;
   created_at: string;
 }
 

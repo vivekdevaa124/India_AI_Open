@@ -390,6 +390,29 @@ async function run() {
     assert.equal((imp.data.skipped as string[]).length, 1);
   });
 
+  // 12. Email OTP signup verification flow
+  await test('Signup requires valid 6-digit email OTP verification', async () => {
+    const email = 'newuser@twiggy.test';
+    const otpRes = await jsonPost('/api/auth/send-otp', { email, name: 'Test User' });
+    assert.equal(otpRes.status, 200);
+    const otpToken = String(otpRes.data.otp_token);
+    const demoOtp = String(otpRes.data.demo_otp);
+    assert.match(demoOtp, /^\d{6}$/);
+
+    // Missing OTP blocked
+    const noOtp = await jsonPost('/api/auth/signup', { email, password: 'password123', name: 'Test User', city: 'Bengaluru', diet: 'veg' });
+    assert.equal(noOtp.status, 400);
+
+    // Wrong OTP blocked
+    const wrongOtp = await jsonPost('/api/auth/signup', { email, password: 'password123', name: 'Test User', city: 'Bengaluru', diet: 'veg', otp: '000000', otp_token: otpToken });
+    assert.ok(wrongOtp.status === 401 || demoOtp === '000000');
+
+    // Valid OTP succeeds and marks user email_verified
+    const ok = await jsonPost('/api/auth/signup', { email, password: 'password123', name: 'Test User', city: 'Bengaluru', diet: 'veg', otp: demoOtp, otp_token: otpToken });
+    assert.equal(ok.status, 201);
+    assert.equal((ok.data.user as Record<string, unknown>).email_verified, true);
+  });
+
   server.close();
   try {
     fs.rmSync(tmpDir, { recursive: true, force: true });

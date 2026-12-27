@@ -78,7 +78,14 @@ export function ProfileModal({ user, cities, onClose, onUpdated, onLogout }: Pro
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-zinc-900">Profile &amp; MCP Connection</h2>
-            <p className="text-xs text-zinc-500">{user.email}</p>
+            <p className="flex items-center gap-1.5 text-xs text-zinc-500">
+              <span>{user.email}</span>
+              {user.email_verified && (
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
+                  ✓ Verified
+                </span>
+              )}
+            </p>
           </div>
           <button
             type="button"

@@ -3,6 +3,7 @@ import { resolveCityCenter } from './config.js';
 import { getDb, rowToUser } from './db.js';
 import { CommerceError, normalizeAllergens, normalizeDiet } from './guardrails.js';
 import { generateId, hashPassword, hashToken, signUserToken, verifyPassword, verifySignedUserToken } from './security.js';
+import { verifySignupOtp } from './otp.js';
 import type { User } from './types.js';
 
 export interface AuthedRequest extends Request {
@@ -100,6 +101,12 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
   next();
 }
 
+export function emailExists(rawEmail: string): boolean {
+  const db = getDb();
+  const email = rawEmail.trim().toLowerCase();
+  return Boolean(db.prepare('SELECT id FROM users WHERE email = ?').get(email));
+}
+
 export function signupUser(input: {
   email: string;
   password: string;
@@ -109,6 +116,8 @@ export function signupUser(input: {
   diet?: string;
   allergens?: string[];
   default_budget?: number;
+  otp?: string;
+  otp_token?: string;
 }): { token: string; user: User } {
   const db = getDb();
   const email = input.email.trim().toLowerCase();
@@ -118,6 +127,9 @@ export function signupUser(input: {
   if (!input.password || input.password.length < 6) {
     throw new CommerceError('WEAK_PASSWORD', 'Password must be at least 6 characters long.', 400);
   }
+
+  // Enforce 6-digit email OTP verification before account creation
+  verifySignupOtp(email, input.otp || '', input.otp_token || '');
 
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
   if (existing) {
@@ -136,8 +148,8 @@ export function signupUser(input: {
   db.prepare(`
     INSERT INTO users (
       id, email, password_hash, name, address, city, lat, lng,
-      diet, allergens_json, default_budget, is_eval_user, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+      diet, allergens_json, default_budget, email_verified, is_eval_user, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?)
   `).run(
     id,
     email,

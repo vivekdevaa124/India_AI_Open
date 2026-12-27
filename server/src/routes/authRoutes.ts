@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createEvalUserAndToken,
+  emailExists,
   listDemoUsers,
   loginUser,
   requireAuth,
@@ -9,6 +10,7 @@ import {
   type AuthedRequest,
 } from '../auth.js';
 import { CommerceError } from '../guardrails.js';
+import { generateAndSendSignupOtp } from '../otp.js';
 
 export const authRoutes = Router();
 
@@ -52,6 +54,29 @@ authRoutes.post('/eval/token', (req, res) => {
 
 authRoutes.get('/auth/demos', (_req, res) => {
   res.json({ demos: listDemoUsers() });
+});
+
+authRoutes.post('/auth/send-otp', async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const name = req.body?.name ? String(req.body.name) : undefined;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: { code: 'INVALID_EMAIL', message: 'Please enter a valid email address.' } });
+      return;
+    }
+    if (emailExists(email)) {
+      res.status(409).json({ error: { code: 'EMAIL_EXISTS', message: 'An account with this email already exists. Please sign in instead.' } });
+      return;
+    }
+    const result = await generateAndSendSignupOtp(email, name);
+    res.json(result);
+  } catch (err) {
+    if (err instanceof CommerceError) {
+      res.status(err.status).json({ error: { code: err.code, message: err.message } });
+      return;
+    }
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Could not send verification code.' } });
+  }
 });
 
 authRoutes.post('/auth/signup', (req, res) => {

@@ -50,6 +50,7 @@ function initSchema(db: DatabaseSync): void {
       diet TEXT NOT NULL DEFAULT 'veg',
       allergens_json TEXT NOT NULL DEFAULT '[]',
       default_budget REAL NOT NULL DEFAULT 500,
+      email_verified INTEGER NOT NULL DEFAULT 0,
       is_eval_user INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
@@ -174,6 +175,13 @@ function initSchema(db: DatabaseSync): void {
       FOREIGN KEY (dish_id) REFERENCES dishes(id) ON DELETE CASCADE
     );
   `);
+
+  // Safe migration for existing DBs created before email_verified was added
+  const cols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === 'email_verified')) {
+    db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0;');
+    db.exec("UPDATE users SET email_verified = 1 WHERE email LIKE '%@twiggy.demo';");
+  }
 }
 
 interface RawRestaurantJson {
@@ -317,8 +325,8 @@ function seedDemoUsersIfEmpty(db: DatabaseSync): void {
   const stmt = db.prepare(`
     INSERT OR IGNORE INTO users (
       id, email, password_hash, name, address, city, lat, lng,
-      diet, allergens_json, default_budget, is_eval_user, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+      diet, allergens_json, default_budget, email_verified, is_eval_user, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?)
   `);
 
   const demoPassHash = hashPassword('demo1234');
@@ -353,6 +361,7 @@ export function rowToUser(row: Record<string, unknown>): User {
     diet: String(row.diet) as DietType,
     allergens: JSON.parse(String(row.allergens_json || '[]')),
     default_budget: Number(row.default_budget),
+    email_verified: Boolean(row.email_verified),
     is_eval_user: Boolean(row.is_eval_user),
     created_at: String(row.created_at),
   };
