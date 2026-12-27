@@ -206,6 +206,7 @@ export function App() {
               messages={messages}
               onMessagesChange={setMessages}
               onCartUpdate={setCart}
+              onModeUpdate={setAgentMode}
               onOpenOrders={() => setTab('orders')}
             />
           )}

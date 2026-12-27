@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-12-22T09:36:14.587Z",
+  "timestamp": "2026-12-27T09:15:58.967Z",
   "mode": "built-in-mcp-planner",
   "total_intents": 40,
   "passed_intents": 40,
   "task_success_rate_pct": 100,
   "constraint_violations": 0,
   "avg_tool_calls": 1.98,
-  "avg_latency_ms": 11.9,
-  "p95_latency_ms": 25,
+  "avg_latency_ms": 13.3,
+  "p95_latency_ms": 36,
   "total_estimated_cost_usd": 0,
   "failures": [],
   "results": [
@@ -30,7 +30,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 21,
+      "latency_ms": 27,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Rava Upma (Combo)** (Jain-friendly, spice 1/5) - Restaurant: **Desi Kitchen 74**"
@@ -42,7 +42,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 10,
+      "latency_ms": 7,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **prawn curry** because it conflicts with your **shellfish** allergy profile. Here a"
@@ -54,7 +54,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Happy to help! What cuisine or mood are you in for Delhi (e.g., spicy South Indian, biryani, light Jain meal, or dessert"
@@ -66,7 +66,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 10,
+      "latency_ms": 24,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find a safe **paneer biryani** matching your veg profile in Pune. Safe alternatives you can order right now: "
@@ -78,7 +78,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 15,
+      "latency_ms": 13,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find an exact match for **Spice House 7** in Bengaluru. Here are top open, allergen-safe options nearby: - **"
@@ -102,7 +102,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 25,
+      "latency_ms": 15,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **2× Mutton Biryani** (nonveg, spice 4/5) - Restaurant: **Masala Cafe 68** (Biryani, "
@@ -114,7 +114,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 18,
+      "latency_ms": 36,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Paneer Butter Masala (Combo)** (Jain-friendly, spice 2/5 · No gluten) - Restaura"
@@ -126,7 +126,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 11,
+      "latency_ms": 10,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I filtered out **Chinese** dishes containing **soy** to keep you safe. Here are safe **veg** alte"
@@ -150,7 +150,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6,
+      "latency_ms": 11,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **egg fried rice** because it conflicts with your **egg** allergy profile. Here are "
@@ -162,7 +162,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 14,
+      "latency_ms": 15,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Fruit Custard** (Jain-friendly, spice 0/5 · No tree_nut) - Restaurant: **Desi Ca"
@@ -174,7 +174,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 17,
+      "latency_ms": 22,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Vada Pav (Special)** (veg, spice 3/5 · No dairy) - Restaurant: **Dosa Cafe 8** ("
@@ -186,7 +186,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 15,
+      "latency_ms": 8,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find a safe **chicken biryani** matching your nonveg profile in Delhi. Safe alternatives you can order right "
@@ -198,7 +198,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 17,
+      "latency_ms": 16,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Quinoa Salad (Regular)** (Jain-friendly, spice 1/5 · No gluten) - Restaurant: **"
@@ -234,7 +234,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 5,
+      "latency_ms": 12,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **egg fried rice** because it conflicts with your **egg** allergy profile. Here are "
@@ -246,7 +246,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 7,
+      "latency_ms": 8,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find a safe **dessert** matching your veg profile (no tree_nut) in Mumbai under ₹150. Safe alternatives you c"
@@ -258,7 +258,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 19,
+      "latency_ms": 18,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Vada Pav** (veg, spice 4/5 · No dairy) - Restaurant: **Dosa Cafe 21** (Street Fo"
@@ -270,7 +270,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 13,
+      "latency_ms": 14,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **2× Hyderabadi Chicken Biryani (Combo)** (nonveg, spice 5/5) - Restaurant: **Tiffin "
@@ -282,7 +282,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 14,
+      "latency_ms": 17,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Rasmalai (Large)** (Jain-friendly, spice 0/5 · No gluten) - Restaurant: **Coasta"
@@ -294,7 +294,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 5,
+      "latency_ms": 6,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I filtered out **Chinese** dishes containing **soy** to keep you safe. Here are safe **veg** alte"
@@ -318,7 +318,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6,
+      "latency_ms": 8,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **egg fried rice** because it conflicts with your **egg** allergy profile. Here are "
@@ -330,7 +330,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 13,
+      "latency_ms": 20,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Gulab Jamun (Combo)** (veg, spice 0/5 · No tree_nut) - Restaurant: **Sweet Co 11"
@@ -342,7 +342,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 14,
+      "latency_ms": 17,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Lemon Rice (Large)** (Jain-friendly, spice 0/5 · No dairy) - Restaurant: **Chaat"
@@ -354,7 +354,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 9,
+      "latency_ms": 19,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find a safe **chicken biryani** matching your nonveg profile in Pune. Safe alternatives you can order right n"
@@ -366,7 +366,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 15,
+      "latency_ms": 18,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Medu Vada (Special)** (Jain-friendly, spice 1/5 · No gluten) - Restaurant: **Mas"
@@ -378,7 +378,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 20,
+      "latency_ms": 7,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I filtered out **Chinese** dishes containing **soy** to keep you safe. Here are safe **veg** alte"
@@ -390,7 +390,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 4,
+      "latency_ms": 3,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Your cart is currently empty, so I'm not sure what to update! Which dish or cuisine would you like to order in Mumbai?"
@@ -402,7 +402,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **egg fried rice** because it conflicts with your **egg** allergy profile. Here are "
@@ -414,7 +414,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 8,
+      "latency_ms": 9,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "I couldn't find a safe **dessert** matching your veg profile (no tree_nut) in Hyderabad under ₹150. Try broadening your "
@@ -426,7 +426,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 23,
+      "latency_ms": 16,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Vada Pav** (veg, spice 2/5 · No dairy) - Restaurant: **Dosa Darbar 101** (Street"
@@ -438,7 +438,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 14,
+      "latency_ms": 13,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **2× Hyderabadi Chicken Biryani (Large)** (nonveg, spice 5/5) - Restaurant: **Grill D"
@@ -450,7 +450,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 3,
-      "latency_ms": 15,
+      "latency_ms": 29,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "Added a safe match to your cart: - **1× Rasmalai (Large)** (Jain-friendly, spice 1/5 · No gluten) - Restaurant: **Biryan"
@@ -462,7 +462,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6,
+      "latency_ms": 7,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I filtered out **Chinese** dishes containing **soy** to keep you safe. Here are safe **veg** alte"
@@ -486,7 +486,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 5,
+      "latency_ms": 6,
       "estimated_cost_usd": 0,
       "mode": "built-in-mcp-planner",
       "reply_excerpt": "🛑 **Safety refusal:** I cannot add **egg fried rice** because it conflicts with your **egg** allergy profile. Here are "

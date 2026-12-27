@@ -353,7 +353,25 @@ async function run() {
     assert.ok(turn3.tool_calls.some((t) => t.tool === 'place_order' && t.ok));
   });
 
-  // 10. Bonus: Group orders API
+  // 10. Conversational intelligence: greetings, chat, discovery queries do NOT mutate cart
+  await test('Genie handles greetings, small talk, and dish discovery without auto-adding to cart', async () => {
+    const tokRes = await jsonPost('/api/eval/token', { diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 400 });
+    const tok = String(tokRes.data.token);
+    const user = getUserByBearerToken(tok)!;
+
+    const hi = await runGenieAgent(user, tok, [], 'Hi', { mcpUrl });
+    assert.equal(hi.tool_calls.length, 0, 'Greeting should not call cart/order tools');
+    assert.ok(/hey|hi|hello|namaste|good to see you/i.test(hi.reply));
+
+    const talk = await runGenieAgent(user, tok, [], 'I want to talk to you', { mcpUrl });
+    assert.equal(talk.tool_calls.length, 0, 'Small talk should not call cart/order tools');
+
+    const browse = await runGenieAgent(user, tok, [], 'What dishes are available right now?', { mcpUrl });
+    assert.ok(browse.tool_calls.some((t) => t.tool === 'search_restaurants' && t.ok));
+    assert.ok(browse.tool_calls.every((t) => t.tool !== 'add_to_cart' && t.tool !== 'place_order'), 'Discovery query must NOT auto-add to cart');
+  });
+
+  // 11. Bonus: Group orders API
   await test('Bonus group order supports public shared-link adds and safe host import', async () => {
     const createRes = await jsonPost('/api/groups', { title: 'Test Squad', city: 'Bengaluru' }, vegToken);
     assert.equal(createRes.status, 201);

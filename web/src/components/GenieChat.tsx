@@ -21,10 +21,12 @@ interface Props {
   messages: ChatMessage[];
   onMessagesChange: (updater: (prev: ChatMessage[]) => ChatMessage[]) => void;
   onCartUpdate: (cart: CartSummary) => void;
+  onModeUpdate?: (mode: string) => void;
   onOpenOrders: () => void;
 }
 
 const QUICK_PROMPTS = [
+  'What dishes are available right now?',
   'Order something spicy under ₹300 in 30 minutes',
   'Mujhe kuch teekha veg khana chahiye 300 ke andar',
   'Make it two',
@@ -51,6 +53,7 @@ export function GenieChat({
   messages,
   onMessagesChange,
   onCartUpdate,
+  onModeUpdate,
   onOpenOrders,
 }: Props) {
   const [input, setInput] = useState('');
@@ -174,6 +177,7 @@ export function GenieChat({
         setLiveTools([]);
         setLiveDraft('');
         setStreaming(false);
+        if (payload.mode && onModeUpdate) onModeUpdate(payload.mode);
         if (payload.cart) onCartUpdate(payload.cart);
         speakText(payload.reply);
       },

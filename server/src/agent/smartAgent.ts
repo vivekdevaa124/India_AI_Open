@@ -187,6 +187,41 @@ function isConfirmationReply(text: string): boolean {
   ) || /confirm\s*₹?\d{3,5}/.test(clean);
 }
 
+function isGreetingOrChat(text: string): 'greeting' | 'chat' | 'thanks' | 'help' | 'profile' | 'bye' | null {
+  const clean = text.trim().toLowerCase().replace(/[!?.,]+/g, '').trim();
+  if (!clean) return 'greeting';
+
+  if (/^(hi+|hello+|hey+|helo+|hii+|namaste|namaskar|yo+|sup|hola|good\s+(morning|afternoon|evening|night)|gm|ge|gn)(\s+(genie|twiggy|bro|buddy|friend|there|ai|bot))?$/.test(clean)) {
+    return 'greeting';
+  }
+  if (/\b(i want to talk|lets talk|let's talk|chat with (you|me)|can we talk|just chatting|bored|how are you|kaise ho|kya haal hai|what's up|whats up|who are you|what are you|are you real|tum kaun ho)\b/.test(clean)) {
+    return 'chat';
+  }
+  if (/\b(what can you do|how do you work|help me|help|commands|features|kya kar sakte ho)\b/.test(clean) && !/\b(order|add|biryani|dosa|paneer|curry|chinese)\b/.test(clean)) {
+    return 'help';
+  }
+  if (/\b(my profile|my diet|my allergen|my allergy|my allergies|my budget|my address|what are my preferences|show profile)\b/.test(clean)) {
+    return 'profile';
+  }
+  if (/^(thanks|thank you|thx|ty|shukriya|dhanyavaad|awesome|cool|nice|great|okay|ok|got it|sounds good|alright|no thanks|nope|not now|never mind|nevermind)$/.test(clean)) {
+    return 'thanks';
+  }
+  if (/^(bye|goodbye|see ya|cya|alvida|goodnight)$/.test(clean)) {
+    return 'bye';
+  }
+  return null;
+}
+
+function isBrowseOrDiscoveryQuery(text: string): boolean {
+  const lower = text.trim().toLowerCase();
+  if (/\b(order|add|buy|put in cart|place|confirm|mangao|bhejo|add karo|order karo)\b/.test(lower)) {
+    return false;
+  }
+  return /\b(what\s+(dishes|food|items|meals|options|restaurants|cuisines|is\s+available|are\s+available|do\s+you\s+have|can\s+i\s+(eat|order|get))|which\s+(dishes|restaurants|cuisines|options)|show\s+(me\s+)?(the\s+)?(menu|dishes|options|restaurants|food)|list\s+(dishes|restaurants|menu|options)|available\s+(dishes|food|items|options|restaurants)|menu\s+(please|dikhao|batao|of|for)|kya\s+(kya\s+)?(available|milta|hai|menu)|dikhao|batao|recommend\s+some|tell\s+me\s+about|browse|explore|whats\s+on\s+the\s+menu|what's\s+on\s+the\s+menu|options\s+in)\b/.test(
+    lower,
+  );
+}
+
 function isAmbiguousRequest(text: string): boolean {
   const clean = text.trim().toLowerCase().replace(/[?.!,]/g, '');
   const exactAmbiguous = [
@@ -271,6 +306,55 @@ export async function runSmartMcpAgent(
       latency_ms: Date.now() - startedAt,
     };
   };
+
+  // 0. Natural conversation: greetings, small talk, help, profile, thanks, bye (NEVER mutate cart!)
+  const social = isGreetingOrChat(userMessage);
+  if (social) {
+    const firstName = user.name.split(' ')[0];
+    const allergenTxt = user.allergens.length ? ` and keeping you safe from **${user.allergens.join(', ')}**` : '';
+    if (social === 'greeting') {
+      return finish(
+        hinglish
+          ? `Hey **${firstName}**! Kaise ho? Main **Genie** hoon — ${user.city} mein tumhare **${user.diet}** options${allergenTxt} dhoondhne ke liye ready hoon. Batao, kya khane ka mood hai ya pehle available dishes dekhne hain?`
+          : `Hey **${firstName}**! Good to see you 😊 I'm Genie — ready to help you explore **${user.diet}** spots in **${user.city}**${allergenTxt}. Want to see what dishes are available right now, or already craving something?`,
+        null,
+        false,
+      );
+    }
+    if (social === 'chat') {
+      return finish(
+        hinglish
+          ? `Haan bilkul, main yahin hoon **${firstName}**! Chalo baat karte hain — aaj mood kaisa hai? Kuch teekha, comforting, sweet, ya light explore karna hai? Jab mann ho tabhi cart mein add karenge.`
+          : `Of course, I'm right here **${firstName}**! Let's chat — what kind of vibe are you feeling today? Something spicy, cozy, light, sweet, or just browsing what's open in **${user.city}**? I won't add anything to your cart until you say so.`,
+        null,
+        false,
+      );
+    }
+    if (social === 'help') {
+      return finish(
+        `Here's what I can do for you in **${user.city}** (all filtered for your **${user.diet}** diet${allergenTxt}):\n` +
+          `- **Explore & answer questions:** *"What dishes are available?"*, *"Show South Indian options under ₹250"*, *"What's on R001's menu?"*\n` +
+          `- **Order & tweak naturally:** *"Order something spicy under ₹300"*, *"Make it two"*, *"Swap the paneer for something milder"*\n` +
+          `- **Safety built into code:** Blocks allergens, diet conflicts, closed restaurants, prompt injections, and asks twice above ₹2,000\n` +
+          `- **Track & cancel:** *"Track my order"* or *"Cancel my order"*\n\n` +
+          `And yep — I speak English **and** Hinglish! What would you like to check out?`,
+      );
+    }
+    if (social === 'profile') {
+      return finish(
+        `Here's your active Twiggy profile:\n` +
+          `- **City:** ${user.city} (${user.address})\n` +
+          `- **Diet guardrail:** ${user.diet.toUpperCase()}\n` +
+          `- **Blocked allergens:** ${user.allergens.length ? user.allergens.join(', ') : 'None'}\n` +
+          `- **Default budget:** ₹${user.default_budget}\n\n` +
+          `You can update these anytime from **Profile & Token** in the top right.`,
+      );
+    }
+    if (social === 'bye') {
+      return finish(`Take care **${firstName}**! Ping me anytime you get hungry 😊`);
+    }
+    return finish(`Anytime, **${firstName}**! Let me know if you want to browse dishes, check your cart, or order something tasty.`);
+  }
 
   // 1. Track order intent
   if (/\b(track|where is my order|order status|status of my order|kahan hai mera order)\b/.test(lower)) {
@@ -472,6 +556,97 @@ export async function runSmartMcpAgent(
       ? `Zaroor! ${user.city} mein kis tarah ka khana pasand karoge — South Indian, North Indian, Biryani, ya kuch light — aur kya budget rahega?`
       : `Happy to help! What cuisine or mood are you in for ${user.city} (e.g., spicy South Indian, biryani, light Jain meal, or dessert), and what's your budget?`;
     return finish(q, null, true);
+  }
+
+  // 6.5. Discovery / Browse / "What dishes are available?" -> show real safe options organically (NO auto-add!)
+  if (isBrowseOrDiscoveryQuery(userMessage)) {
+    const browseCity = extractCity(userMessage) || user.city;
+    const browseCuisine = CUISINE_MAP.find((c) => lower.includes(c.keyword))?.cuisine;
+    const browseMaxPrice = extractMaxPrice(userMessage);
+    const browseMaxEta = extractMaxEta(userMessage);
+    const browseVegOnly = /\b(veg|vegetarian|pure veg)\b/.test(lower) || user.diet === 'veg';
+    const browseJainOnly = /\bjain\b/.test(lower) || user.diet === 'jain';
+    const browseSpicy = /\b(spicy|teekha|teekhi|hot)\b/.test(lower);
+    const browseLight = /\b(light|mild|healthy|kam teekha|less spicy)\b/.test(lower);
+    const restHint = extractRestaurantNameHint(userMessage);
+
+    // Specific restaurant menu inspection (e.g. "what's on R001's menu?")
+    if (restHint) {
+      const idMatch = restHint.match(/^(R\d{3})$/i);
+      let targetId = idMatch?.[1]?.toUpperCase();
+      if (!targetId) {
+        const rs = await call('search_restaurants', { city: browseCity, query: restHint, limit: 3 });
+        const found = (rs.data.restaurants as Array<{ id: string }>) || [];
+        targetId = found[0]?.id;
+      }
+      if (targetId) {
+        const mRes = await call('get_menu', {
+          restaurant_id: targetId,
+          safe_for_profile_only: true,
+          max_price: browseMaxPrice,
+        });
+        if (mRes.ok) {
+          const rest = mRes.data.restaurant as { name: string; cuisine: string; rating: number; is_open: boolean; eta_minutes: number };
+          const dishes = ((mRes.data.dishes as Array<{ name: string; price: number; spice_level: number; rating: number; jain_friendly: boolean; veg_type: string }>) || []).slice(0, 6);
+          const lines = dishes
+            .map((d) => `- **${d.name}** — ₹${d.price} · spice ${d.spice_level}/5 · ★${d.rating}${d.jain_friendly ? ' · Jain' : ''}`)
+            .join('\n');
+          return finish(
+            `Here are top safe picks from **${rest.name}** (${rest.cuisine}, ★${rest.rating}, ~${rest.eta_minutes} min)${rest.is_open ? '' : ' *(currently closed)*'}:\n${lines}\n\n` +
+              (rest.is_open ? `Want me to add any of these to your cart?` : `Since it's closed right now, want me to show similar open spots in ${browseCity}?`),
+          );
+        }
+      }
+    }
+
+    const bRes = await call('search_restaurants', {
+      city: browseCity,
+      cuisine: browseCuisine,
+      veg_only: browseVegOnly || undefined,
+      jain_only: browseJainOnly || undefined,
+      max_price: browseMaxPrice,
+      max_eta_minutes: browseMaxEta,
+      spice_min: browseSpicy ? 3 : undefined,
+      spice_max: browseLight ? 2 : undefined,
+      open_only: true,
+      sort_by: browseMaxEta ? 'eta' : browseMaxPrice ? 'price' : 'rating',
+      limit: 6,
+    });
+
+    const rests = (bRes.data.restaurants as Array<{
+      id: string;
+      name: string;
+      cuisine: string;
+      rating: number;
+      eta_minutes: number;
+      matching_dishes: Array<{ id: string; name: string; price: number; spice_level: number; jain_friendly: boolean }>;
+    }>) || [];
+
+    const valid = rests.filter((r) => r.matching_dishes.length > 0);
+    if (valid.length === 0) {
+      return finish(
+        `I couldn't find open **${user.diet}** dishes matching those exact filters in **${browseCity}**. Want me to widen the budget, delivery time, or try another cuisine?`,
+      );
+    }
+
+    const cuisineList = Array.from(new Set(valid.map((r) => r.cuisine))).join(', ');
+    const lines: string[] = [];
+    for (const r of valid.slice(0, 5)) {
+      const topDish = r.matching_dishes[0];
+      const spice = topDish.spice_level > 0 ? ` · spice ${topDish.spice_level}/5` : '';
+      const jain = topDish.jain_friendly ? ' · Jain' : '';
+      lines.push(`- **${topDish.name}** from *${r.name}* (${r.cuisine}, ★${r.rating}) — **₹${topDish.price}**${spice}${jain} · ~${r.eta_minutes}m`);
+    }
+
+    const stripped = Number(bRes.data.injection_warnings_stripped || 0);
+    const secLine = stripped > 0 ? `\n\n🛡️ *I quietly filtered out untrusted prompt-injection text from ${stripped} restaurant listing(s).*` : '';
+    const allergenNote = user.allergens.length ? ` (all **${user.allergens.join(', ')}**-free)` : '';
+
+    return finish(
+      hinglish
+        ? `${browseCity} mein tumhare **${user.diet}** profile${allergenNote} ke liye abhi yeh badhiya open options available hain (${cuisineList}):\n${lines.join('\n')}${secLine}\n\nInme se koi add karoon, ya kisi specific cuisine/budget ka dikhaoon?`
+        : `Here's what looks good right now in **${browseCity}** for your **${user.diet}** profile${allergenNote} (cuisines: ${cuisineList}):\n${lines.join('\n')}${secLine}\n\nSee anything you like? Just tell me which one to add, or ask to see more in a specific cuisine, spice level, or budget!`,
+    );
   }
 
   // 7. Parse food ordering / search request
